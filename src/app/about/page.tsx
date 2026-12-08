@@ -7,6 +7,7 @@ import {
   LEADERSHIP_TEAM,
   VISION_PILLARS,
 } from "@/data/siteContent";
+import LeaderCard from "@/components/LeaderCard";
 
 export const metadata: Metadata = {
   title: "About & Leadership",
@@ -26,10 +27,10 @@ export default function AboutPage() {
       <section className="bg-navy text-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-wider text-lime-brand">
-            Company Heritage & Governance
+            Company Heritage &amp; Governance
           </p>
           <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-            About Global Dent Aids & Leadership
+            About Global Dent Aids &amp; Leadership
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-200">
             Rooted in oral-care innovation since 1965 and structured as a
@@ -54,8 +55,8 @@ export default function AboutPage() {
               slim-headed toothbrush that broke the norm of its day. As
               interdental brushes evolved, Mr. Khuller kept pace through
               continuous innovation, establishing STIM Brushes as one of
-              India&apos;s oldest and most reliable oral-care brands preferred by
-              dentists and consumers alike.
+              India&apos;s oldest and most reliable oral-care brands preferred
+              by dentists and consumers alike.
             </p>
             <p className="text-sm leading-relaxed text-slate-700 sm:text-base">
               <strong>Global Dent Aids</strong> is the dedicated contract
@@ -63,8 +64,8 @@ export default function AboutPage() {
               <strong>Mr. Vineet Khuller</strong>, carrying his father&apos;s
               legacy forward. Using specialized machines imported from{" "}
               <strong>Zahoransky in Germany</strong>, Global Dent Aids produces
-              interdental brushes—small, flexible brushes engineered to clean the
-              gaps between teeth—at international quality benchmarks and
+              interdental brushes—small, flexible brushes engineered to clean
+              the gaps between teeth—at international quality benchmarks and
               competitive pricing.
             </p>
           </div>
@@ -85,14 +86,14 @@ export default function AboutPage() {
                 Best Performing Factory in Oral Care
               </div>
               <p className="mt-1 text-xs text-slate-600">
-                Awarded by the Ministry of Commerce & Industry across six
+                Awarded by the Ministry of Commerce &amp; Industry across six
                 consecutive years:
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {AWARD_YEARS.map((y) => (
                   <span
                     key={y}
-                    className="rounded bg-navy px-2.5 py-1 text-xs font-semibold text-lime-brand"
+                    className="rounded bg-navy px-2.5 py-1 text-xs font-semibold text-lime-brand tabular-nums"
                   >
                     {y}
                   </span>
@@ -125,7 +126,7 @@ export default function AboutPage() {
         {/* Certifications Transparency Box */}
         <div className="mt-12 rounded-xl border border-teal-dark/25 bg-surface p-6">
           <h2 className="text-lg font-bold text-navy">
-            Quality & Sustainability Certifications
+            Quality &amp; Sustainability Certifications
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="flex items-start gap-3 rounded-lg bg-white p-4 ring-1 ring-slate-200">
@@ -166,7 +167,7 @@ export default function AboutPage() {
                 Senior Leadership Team
               </p>
               <h2 className="mt-2 text-2xl font-bold text-navy sm:text-3xl">
-                Guided by Experience, Ownership & Ethics
+                Guided by Experience, Ownership &amp; Ethics
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">
                 At Global Dent Aids, our senior leadership brings alive our
@@ -190,34 +191,22 @@ export default function AboutPage() {
 
           <div className="mt-10">
             <h3 className="text-sm font-bold uppercase tracking-wider text-teal-dark">
-              Board & Directors
+              Board &amp; Directors
             </h3>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {board.map((person) => (
-                <div
-                  key={person.name}
-                  className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200"
-                >
-                  <p className="text-base font-bold text-navy">{person.name}</p>
-                  <p className="mt-0.5 text-sm text-teal-dark">{person.role}</p>
-                </div>
+                <LeaderCard key={person.name} person={person} accentRole />
               ))}
             </div>
           </div>
 
           <div className="mt-10">
             <h3 className="text-sm font-bold uppercase tracking-wider text-teal-dark">
-              Executive & Operational Leadership
+              Executive &amp; Operational Leadership
             </h3>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {execs.map((person) => (
-                <div
-                  key={person.name}
-                  className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200"
-                >
-                  <p className="text-base font-bold text-navy">{person.name}</p>
-                  <p className="mt-0.5 text-sm text-slate-600">{person.role}</p>
-                </div>
+                <LeaderCard key={person.name} person={person} />
               ))}
             </div>
           </div>
@@ -225,9 +214,9 @@ export default function AboutPage() {
           <div className="mt-10 text-center">
             <Link
               href="/contact"
-              className="inline-block rounded-md bg-teal-dark px-6 py-3 text-sm font-semibold text-white hover:bg-navy"
+              className="inline-block rounded-md bg-teal-dark px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-navy"
             >
-              Connect with Our Export & OEM Team
+              Connect with Our Export &amp; OEM Team
             </Link>
           </div>
         </div>

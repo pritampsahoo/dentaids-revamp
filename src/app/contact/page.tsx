@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+﻿import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import RfqForm from "@/components/RfqForm";
@@ -16,14 +17,15 @@ export default function ContactPage() {
       <section className="bg-navy text-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-wider text-lime-brand">
-            OEM, Export & Sample Desk
+            OEM, Export &amp; Sample Desk
           </p>
           <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
             Request Samples or an OEM Quote (RFQ)
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-200">
-            Dedicated intake pathway for procurement, product, and R&D managers
-            looking for a 360-degree private-label interdental brush partner.
+            Dedicated intake pathway for procurement, product, and R&amp;D
+            managers looking for a 360-degree private-label interdental brush
+            partner.
           </p>
         </div>
       </section>
@@ -87,7 +89,13 @@ export default function ContactPage() {
               requirements (such as FSC™ birch wood options).
             </p>
             <div className="mt-6">
-              <RfqForm />
+              <Suspense
+                fallback={
+                  <div className="h-80 animate-pulse rounded-xl bg-slate-100" />
+                }
+              >
+                <RfqForm />
+              </Suspense>
             </div>
           </div>
         </div>

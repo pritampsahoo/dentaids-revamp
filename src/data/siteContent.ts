@@ -54,19 +54,86 @@ export const VISION_PILLARS = [
   "Consistently source and produce specialty products and services at the least possible cost.",
 ];
 
-export const LEADERSHIP_TEAM = [
-  { name: "Vineet Khuller", role: "Managing Director", group: "Board & Directors" },
-  { name: "Renu Khuller", role: "Director", group: "Board & Directors" },
-  { name: "Ramesh Wadhwa", role: "Independent Director", group: "Board & Directors" },
-  { name: "Sharan Maira", role: "Director", group: "Board & Directors" },
-  { name: "Viren Khuller", role: "Director", group: "Board & Directors" },
-  { name: "Mike Levenstein", role: "Executive Director", group: "Board & Directors" },
-  { name: "Sanjeev Murgai", role: "Chief Executive Officer", group: "Executive & Operations" },
-  { name: "Kuljeet Singh", role: "Chief Financial Officer", group: "Executive & Operations" },
-  { name: "Amit Ghosh", role: "Vice President – Sales & Marketing", group: "Executive & Operations" },
-  { name: "Pradeep Debnath", role: "General Manager", group: "Executive & Operations" },
-  { name: "Navin Singh", role: "Assistant General Manager, Production", group: "Executive & Operations" },
-  { name: "Arun Kohli", role: "Inventory and Purchase Controller", group: "Executive & Operations" },
+export interface LeaderMember {
+  name: string;
+  role: string;
+  group: "Board & Directors" | "Executive & Operations";
+  image: string;
+}
+
+export const LEADERSHIP_TEAM: LeaderMember[] = [
+  {
+    name: "Vineet Khuller",
+    role: "Managing Director",
+    group: "Board & Directors",
+    image: "/images/leaders/vineet-khuller.jpg",
+  },
+  {
+    name: "Renu Khuller",
+    role: "Director",
+    group: "Board & Directors",
+    image: "/images/leaders/renu-khuller.jpg",
+  },
+  {
+    name: "Ramesh Wadhwa",
+    role: "Independent Director",
+    group: "Board & Directors",
+    image: "/images/leaders/ramesh-wadhwa.jpg",
+  },
+  {
+    name: "Sharan Maira",
+    role: "Director",
+    group: "Board & Directors",
+    image: "/images/leaders/sharan-maira.jpg",
+  },
+  {
+    name: "Viren Khuller",
+    role: "Director",
+    group: "Board & Directors",
+    image: "/images/leaders/viren-khuller.jpg",
+  },
+  {
+    name: "Mike Levenstein",
+    role: "Executive Director",
+    group: "Board & Directors",
+    image: "/images/leaders/mike-levenstein.jpg",
+  },
+  {
+    name: "Sanjeev Murgai",
+    role: "Chief Executive Officer",
+    group: "Executive & Operations",
+    image: "/images/leaders/sanjeev-murgai.jpg",
+  },
+  {
+    name: "Kuljeet Singh",
+    role: "Chief Financial Officer",
+    group: "Executive & Operations",
+    image: "/images/leaders/kuljeet-singh.jpg",
+  },
+  {
+    name: "Amit Ghosh",
+    role: "Vice President – Sales & Marketing",
+    group: "Executive & Operations",
+    image: "/images/leaders/amit-ghosh.jpg",
+  },
+  {
+    name: "Pradeep Debnath",
+    role: "General Manager",
+    group: "Executive & Operations",
+    image: "/images/leaders/pradeep-debnath.jpg",
+  },
+  {
+    name: "Navin Singh",
+    role: "Assistant General Manager, Production",
+    group: "Executive & Operations",
+    image: "/images/leaders/navin-singh.jpg",
+  },
+  {
+    name: "Arun Kohli",
+    role: "Inventory and Purchase Controller",
+    group: "Executive & Operations",
+    image: "/images/leaders/arun-kohli.jpg",
+  },
 ];
 
 export const PLANTS = [
