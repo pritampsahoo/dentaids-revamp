@@ -1,24 +1,26 @@
 ﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bot, RotateCcw, Send, Sparkles, X } from "lucide-react";
-import { getDentAiResponse } from "@/data/dentAiKnowledge";
+import Link from "next/link";
+import { ArrowRight, Bot, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { getDentAiResponse, type DentAiCta } from "@/data/dentAiKnowledge";
 
 interface ChatMessage {
   id: string;
   sender: "bot" | "user";
   text: string;
+  cta?: DentAiCta;
   followUps?: string[];
 }
 
 const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   sender: "bot",
-  text: "Hello! I'm DentAI, your Global Dent Aids OEM assistant. Ask me anything about our 1.5M/day production, Zahoransky machinery, 26 export markets, 99% eco-friendly birch brushes, leadership, CSR, or business inquiries.",
+  text: "Hello! I'm DentAI, your Global Dent Aids OEM assistant. Ask me anything about our 1.5M/day production, Zahoransky machinery, 26 export markets, 99% eco-friendly birch brushes, leadership, CSR, or requesting OEM samples.",
   followUps: [
+    "How can I get a sample?",
     "Daily capacity & machinery",
     "Export countries",
-    "99% eco-friendly birch brush",
     "Certifications & awards",
   ],
 };
@@ -57,11 +59,12 @@ export default function DentAIChatbot() {
         id: `b-${Date.now()}`,
         sender: "bot",
         text: reply.text,
+        cta: reply.cta,
         followUps: reply.followUps,
       };
       setMessages((prev) => [...prev, botMsg]);
       setIsTyping(false);
-    }, 260);
+    }, 240);
   }
 
   function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -77,7 +80,6 @@ export default function DentAIChatbot() {
 
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end sm:bottom-6 sm:right-6">
-      {/* Expanded DentAI Chat Panel */}
       {isOpen && (
         <div
           role="dialog"
@@ -143,6 +145,26 @@ export default function DentAIChatbot() {
                   }`}
                 >
                   {msg.text}
+
+                  {msg.cta && (
+                    <div className="mt-2.5 border-t border-slate-100 pt-2.5">
+                      <Link
+                        href={msg.cta.href}
+                        onClick={() => {
+                          if (
+                            typeof window !== "undefined" &&
+                            window.innerWidth < 768
+                          ) {
+                            setIsOpen(false);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-teal-dark px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-navy"
+                      >
+                        {msg.cta.label}
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
 
                 {msg.followUps && msg.followUps.length > 0 && (
@@ -182,7 +204,7 @@ export default function DentAIChatbot() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about OEM, countries, FSC™, leadership..."
+                placeholder="Ask about samples, OEM, countries, FSC™..."
                 aria-label="Ask DentAI a question"
                 className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs text-navy placeholder:text-slate-400 focus:border-teal-dark focus:outline-none"
               />
