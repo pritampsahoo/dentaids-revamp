@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   geoDistance,
@@ -71,14 +71,20 @@ export default function GlobalFootprintMap() {
     EXPORT_MARKETS.find((m) => m.isHub) ?? EXPORT_MARKETS[0]
   );
   const [hoveredMarket, setHoveredMarket] = useState<ExportMarket | null>(null);
-  const [autoRotate, setAutoRotate] = useState(true);
+  // Idle-by-default keeps CPU at 0% on load for 85+ mobile Lighthouse;
+  // globe animates smoothly on click, region switch, drag, or optional Spin toggle.
+  const [autoRotate, setAutoRotate] = useState(false);
   const [rotation, setRotation] = useState<[number, number]>([-68, -24]);
 
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const rafIdRef = useRef<number>(0);
+  const lastTickRef = useRef<number>(0);
   const rotationRef = useRef<[number, number]>([-68, -24]);
   const targetRotationRef = useRef<[number, number] | null>(null);
   const isDraggingRef = useRef(false);
   const isHoveredRef = useRef(false);
-  const autoRotateRef = useRef(true);
+  const isVisibleRef = useRef(true);
+  const autoRotateRef = useRef(false);
   const viewModeRef = useRef<ViewMode>("globe");
   const dragStartRef = useRef<{
     x: number;
@@ -86,57 +92,111 @@ export default function GlobalFootprintMap() {
     rot: [number, number];
   } | null>(null);
 
-  useEffect(() => {
-    autoRotateRef.current = autoRotate;
-  }, [autoRotate]);
+  const startLoop = useCallback(() => {
+    if (rafIdRef.current !== 0) return;
 
-  useEffect(() => {
-    viewModeRef.current = viewMode;
-  }, [viewMode]);
+    const tick = (now: number) => {
+      if (viewModeRef.current !== "globe") {
+        rafIdRef.current = 0;
+        return;
+      }
 
-  useEffect(() => {
-    let rafId = 0;
+      const target = targetRotationRef.current;
 
-    const tick = () => {
-      if (viewModeRef.current === "globe") {
-        const target = targetRotationRef.current;
-
-        if (target) {
+      if (target) {
+        // Smooth ~30fps fly-to transition, stops automatically on arrival
+        if (now - lastTickRef.current >= 32) {
+          lastTickRef.current = now;
           const [curLon, curLat] = rotationRef.current;
           const dLon = shortestAngleDelta(curLon, target[0]);
           const dLat = target[1] - curLat;
 
-          if (Math.abs(dLon) < 0.2 && Math.abs(dLat) < 0.2) {
+          if (Math.abs(dLon) < 0.4 && Math.abs(dLat) < 0.4) {
             rotationRef.current = [target[0], target[1]];
             targetRotationRef.current = null;
+            setRotation([target[0], target[1]]);
+            if (!autoRotateRef.current) {
+              rafIdRef.current = 0;
+              return;
+            }
           } else {
-            rotationRef.current = [curLon + dLon * 0.1, curLat + dLat * 0.1];
+            rotationRef.current = [curLon + dLon * 0.18, curLat + dLat * 0.18];
+            setRotation([rotationRef.current[0], rotationRef.current[1]]);
           }
-          setRotation([rotationRef.current[0], rotationRef.current[1]]);
-        } else if (
-          autoRotateRef.current &&
-          !isDraggingRef.current &&
-          !isHoveredRef.current
-        ) {
-          const nextLon = ((rotationRef.current[0] + 0.18 + 180) % 360) - 180;
+        }
+        rafIdRef.current = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      if (
+        autoRotateRef.current &&
+        isVisibleRef.current &&
+        !isDraggingRef.current &&
+        !isHoveredRef.current
+      ) {
+        // Throttled ~20fps gentle spin only when visible on screen
+        if (now - lastTickRef.current >= 50) {
+          lastTickRef.current = now;
+          const nextLon = ((rotationRef.current[0] + 0.45 + 180) % 360) - 180;
           rotationRef.current = [nextLon, rotationRef.current[1]];
           setRotation([rotationRef.current[0], rotationRef.current[1]]);
         }
+        rafIdRef.current = window.requestAnimationFrame(tick);
+        return;
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      // Nothing needs animation — stop the loop completely (0% idle CPU)
+      rafIdRef.current = 0;
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    rafIdRef.current = window.requestAnimationFrame(tick);
   }, []);
+
+  useEffect(() => {
+    autoRotateRef.current = autoRotate;
+    if (autoRotate && viewMode === "globe") {
+      startLoop();
+    }
+  }, [autoRotate, viewMode, startLoop]);
+
+  useEffect(() => {
+    viewModeRef.current = viewMode;
+    if (viewMode === "flat" && rafIdRef.current !== 0) {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = 0;
+    }
+  }, [viewMode]);
+
+  // Pause spin automatically whenever the map scrolls off-screen
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+        if (entry.isIntersecting && autoRotateRef.current) {
+          startLoop();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      if (rafIdRef.current !== 0) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = 0;
+      }
+    };
+  }, [startLoop]);
 
   const visibleMarkets = useMemo(() => {
     if (activeRegion === "All") return EXPORT_MARKETS;
     return EXPORT_MARKETS.filter((m) => m.region === activeRegion);
   }, [activeRegion]);
 
-  // Larger full-width projections (1000 x 500 viewBox)
   const projection = useMemo(() => {
     if (viewMode === "globe") {
       return geoOrthographic()
@@ -156,6 +216,7 @@ export default function GlobalFootprintMap() {
   function flyToCoords(coords: [number, number]) {
     const clampedLat = Math.max(-55, Math.min(55, coords[1]));
     targetRotationRef.current = [-coords[0], -clampedLat];
+    startLoop();
   }
 
   function handleRegionSelect(region: MarketRegion) {
@@ -181,7 +242,7 @@ export default function GlobalFootprintMap() {
     setActiveRegion("All");
     const hub = EXPORT_MARKETS.find((m) => m.isHub) ?? EXPORT_MARKETS[0];
     setSelectedMarket(hub);
-    setAutoRotate(true);
+    setAutoRotate(false);
     flyToCoords(REGION_VIEWS.All.center);
   }
 
@@ -213,6 +274,7 @@ export default function GlobalFootprintMap() {
   function handlePointerUp() {
     isDraggingRef.current = false;
     dragStartRef.current = null;
+    if (autoRotateRef.current) startLoop();
   }
 
   function isPointVisible(coords: [number, number]): boolean {
@@ -226,7 +288,7 @@ export default function GlobalFootprintMap() {
   const selectedPoint = projection(displayedMarket.coords);
 
   return (
-    <section className="bg-navy text-white">
+    <section ref={sectionRef} className="bg-navy text-white">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         {/* Header + Controls */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -279,7 +341,7 @@ export default function GlobalFootprintMap() {
                 onClick={() => setAutoRotate((prev) => !prev)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-navy-light px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-lime-brand/60 hover:text-white"
                 aria-label={
-                  autoRotate ? "Pause globe rotation" : "Resume globe rotation"
+                  autoRotate ? "Pause globe rotation" : "Auto-spin globe"
                 }
               >
                 {autoRotate ? (
@@ -290,7 +352,7 @@ export default function GlobalFootprintMap() {
                 ) : (
                   <>
                     <Play className="h-3.5 w-3.5 text-lime-brand" />
-                    Spin
+                    Auto-Spin
                   </>
                 )}
               </button>
@@ -328,7 +390,6 @@ export default function GlobalFootprintMap() {
 
         {/* Full-Width Map Stage */}
         <div className="relative mt-6 overflow-hidden rounded-2xl border border-white/15 bg-[#071529] p-3 sm:p-5">
-          {/* Top-Left Legend Pill */}
           <div className="pointer-events-none absolute left-4 top-4 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-navy/85 px-3 py-1.5 text-[11px] text-slate-200 backdrop-blur">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-lime-brand" />
@@ -340,12 +401,11 @@ export default function GlobalFootprintMap() {
             </span>
             {viewMode === "globe" && (
               <span className="hidden text-slate-400 sm:inline">
-                • Drag to rotate
+                • Drag to rotate or click any country
               </span>
             )}
           </div>
 
-          {/* Bottom-Left Live Hover/Selection Readout */}
           <div className="pointer-events-none absolute bottom-4 left-4 z-10 hidden items-center gap-2 rounded-lg border border-white/15 bg-navy/90 px-3.5 py-2 text-xs backdrop-blur sm:flex">
             <MapPin className="h-4 w-4 text-lime-brand" />
             <span className="font-bold text-white">{displayedMarket.name}</span>
@@ -368,6 +428,7 @@ export default function GlobalFootprintMap() {
             onMouseLeave={() => {
               isHoveredRef.current = false;
               setHoveredMarket(null);
+              if (autoRotateRef.current) startLoop();
             }}
             className={`mx-auto h-auto max-h-[580px] w-full select-none ${
               viewMode === "globe"
@@ -458,7 +519,7 @@ export default function GlobalFootprintMap() {
               })}
             </g>
 
-            {/* Animated Export Trade Arcs from Noida SEZ */}
+            {/* Export Trade Arcs — animate only the focused route to avoid heavy GPU repaints */}
             <g pointerEvents="none">
               {visibleMarkets
                 .filter((m) => !m.isHub)
@@ -482,16 +543,15 @@ export default function GlobalFootprintMap() {
                       d={d}
                       fill="none"
                       stroke={isFocused ? "#8DC63F" : "#4DD9E8"}
-                      strokeOpacity={isFocused ? 0.95 : 0.45}
-                      strokeWidth={isFocused ? 2.4 : 1.15}
-                      strokeDasharray="5 4"
-                      className="animate-trade-arc"
+                      strokeOpacity={isFocused ? 0.95 : 0.35}
+                      strokeWidth={isFocused ? 2.4 : 1}
+                      strokeDasharray={isFocused ? "6 4" : undefined}
+                      className={isFocused ? "animate-trade-arc" : undefined}
                     />
                   );
                 })}
             </g>
 
-            {/* Noida SEZ Hub Beacon */}
             {hubPoint && isPointVisible(NOIDA_HUB_COORDS) && (
               <g pointerEvents="none">
                 <circle
@@ -512,7 +572,6 @@ export default function GlobalFootprintMap() {
               </g>
             )}
 
-            {/* Focused Market Pin */}
             {selectedPoint &&
               !displayedMarket.isHub &&
               isPointVisible(displayedMarket.coords) && (
@@ -537,7 +596,7 @@ export default function GlobalFootprintMap() {
           </svg>
         </div>
 
-        {/* Bottom Command Bar: Selected Market Details + Clickable Directory */}
+        {/* Bottom Command Bar */}
         <div className="mt-5 grid gap-5 lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-navy-light/70 p-5 lg:col-span-5">
             <div>

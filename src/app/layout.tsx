@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import DentAIChatbot from "@/components/DentAIChatbot";
 import { SITE_CONFIG } from "@/data/siteContent";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
@@ -41,6 +42,7 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <DentAIChatbot />
       </body>
     </html>
   );
