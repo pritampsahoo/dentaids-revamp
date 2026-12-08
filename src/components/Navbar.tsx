@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { NAV_LINKS, SITE_CONFIG } from "@/data/siteContent";
 
@@ -10,46 +11,48 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        {/* Brand Logo — replace span with <Image src="/images/logo.png" ... /> once downloaded */}
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-navy focus:outline-none"
-          aria-label={SITE_CONFIG.companyName}
+          className="flex items-center gap-3 focus:outline-none"
+          aria-label={`${SITE_CONFIG.companyName} Home`}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-xs font-bold text-lime-brand">
-            GDA
-          </div>
-          <div className="leading-tight">
-            <span className="block text-sm font-bold tracking-tight sm:text-base">
+          <Image
+            src="/images/logo.png"
+            alt="Global Dent Aids logo"
+            width={150}
+            height={48}
+            priority
+            className="h-10 w-auto object-contain"
+          />
+          <div className="hidden leading-tight sm:block">
+            <span className="block text-sm font-bold tracking-tight text-navy">
               Global Dent Aids
             </span>
-            <span className="block text-[11px] font-medium text-teal-brand">
+            <span className="block text-[11px] font-semibold text-teal-dark">
               OEM Oral-Care Manufacturing
             </span>
           </div>
         </Link>
 
-        {/* Desktop Nav */}
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-slate-700 transition-colors hover:text-teal-brand"
+              className="text-sm font-medium text-slate-700 transition-colors hover:text-teal-dark"
             >
               {link.label}
             </Link>
           ))}
           <Link
             href="/contact"
-            className="rounded-md bg-teal-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-dark"
+            className="rounded-md bg-teal-dark px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy"
           >
             Request Samples / RFQ
           </Link>
         </nav>
 
-        {/* Mobile Menu Button */}
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
@@ -61,19 +64,18 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <nav
           className="border-t border-slate-200 bg-white px-4 pb-5 pt-3 md:hidden"
           aria-label="Mobile navigation"
         >
-          <div className="flex flex-col space-y-3">
+          <div className="flex flex-col space-y-2.5">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-md px-2 py-1.5 text-base font-medium text-slate-800 hover:bg-slate-50 hover:text-teal-brand"
+                className="rounded-md px-2 py-2 text-base font-medium text-slate-800 hover:bg-slate-50 hover:text-teal-dark"
               >
                 {link.label}
               </Link>
@@ -81,7 +83,7 @@ export default function Navbar() {
             <Link
               href="/contact"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 rounded-md bg-teal-brand px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-teal-dark"
+              className="mt-2 rounded-md bg-teal-dark px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-navy"
             >
               Request Samples / RFQ
             </Link>
