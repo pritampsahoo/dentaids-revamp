@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { AWARD_YEARS, KEY_METRICS, SITE_CONFIG } from "@/data/siteContent";
+import GlobalFootprintMap from "@/components/GlobalFootprintMap";
 
 export default function HomePage() {
   return (
@@ -107,7 +108,7 @@ export default function HomePage() {
             <div>
               <Factory className="h-7 w-7 text-teal-dark" />
               <h3 className="mt-4 text-lg font-semibold text-navy">
-                German Precision & 3 NSEZ Plants
+                German Precision &amp; 3 NSEZ Plants
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 Three export-zone manufacturing units in Noida Phase II running
@@ -119,7 +120,7 @@ export default function HomePage() {
               href="/manufacturing"
               className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-dark hover:underline"
             >
-              View plants & capabilities <ArrowRight className="h-4 w-4" />
+              View plants &amp; capabilities <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -127,12 +128,12 @@ export default function HomePage() {
             <div>
               <ShieldCheck className="h-7 w-7 text-teal-dark" />
               <h3 className="mt-4 text-lg font-semibold text-navy">
-                360° Private-Label & Eco R&D
+                360° Private-Label &amp; Eco R&amp;D
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 Full-spectrum OEM solutions for interdental brushes and oral
                 care—including our 99% eco-friendly birch wood brush and active
-                bamboo, neem, and starch R&D.
+                bamboo, neem, and starch R&amp;D.
               </p>
             </div>
             <Link
@@ -159,11 +160,14 @@ export default function HomePage() {
               href="/sustainability"
               className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-dark hover:underline"
             >
-              Sustainability & ESG <ArrowRight className="h-4 w-4" />
+              Sustainability &amp; ESG <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
       </section>
+
+      {/* Interactive 3D Globe & Global Export Map */}
+      <GlobalFootprintMap />
 
       {/* Facility & Ministry Awards Showcase */}
       <section className="border-y border-slate-200 bg-surface">
@@ -181,15 +185,15 @@ export default function HomePage() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-navy px-3.5 py-1 text-xs font-semibold text-lime-brand">
               <Award className="h-4 w-4" />
-              Ministry of Commerce & Industry Recognition
+              Ministry of Commerce &amp; Industry Recognition
             </div>
             <h2 className="mt-4 text-2xl font-bold text-navy sm:text-3xl">
               Best Performing Factory in Oral Care — 6 Consecutive Years
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Recognized by the Ministry of Commerce & Industry every year from
-              2015 through 2020, placing Global Dent Aids at the forefront of
-              India&apos;s export-grade oral-care manufacturing niche.
+              Recognized by the Ministry of Commerce &amp; Industry every year
+              from 2015 through 2020, placing Global Dent Aids at the forefront
+              of India&apos;s export-grade oral-care manufacturing niche.
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -237,7 +241,7 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-10 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-teal-dark">
-              Dental Professionals & Individual Consumers
+              Dental Professionals &amp; Individual Consumers
             </p>
             <p className="mt-1 text-sm text-slate-700">
               Looking to purchase retail oral-care brushes rather than B2B OEM
