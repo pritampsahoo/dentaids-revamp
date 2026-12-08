@@ -10,7 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { AWARD_YEARS, KEY_METRICS, SITE_CONFIG } from "@/data/siteContent";
-import GlobalFootprintMap from "@/components/GlobalFootprintMap";
+import LazyGlobalFootprintMap from "@/components/LazyGlobalFootprintMap";
 import DunsVerificationPassport from "@/components/DunsVerificationPassport";
 
 export default function HomePage() {
@@ -177,7 +177,7 @@ export default function HomePage() {
       </section>
 
       {/* Interactive 3D Globe & Global Export Map */}
-      <GlobalFootprintMap />
+      <LazyGlobalFootprintMap />
 
       {/* Facility & Ministry Awards Showcase */}
       <section className="border-y border-slate-200 bg-surface">
@@ -272,3 +272,4 @@ export default function HomePage() {
     </div>
   );
 }
+
